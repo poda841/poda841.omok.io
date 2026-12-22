@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10×10 오목</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4eee3;color:#30271f;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif}.game{width:min(94vw,640px);padding:28px;background:#fffaf2;border-radius:22px;box-shadow:0 14px 50px #4b34201a;text-align:center}h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px)}.hint{margin:0 0 20px;color:#776c60}.status{font-size:20px;font-weight:700;margin:14px 0}.board{width:min(100%,520px);aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(10,1fr);background:#d9a85f;border:2px solid #92622f;border-radius:5px;overflow:hidden}.cell{position:relative;display:grid;place-items:center;border-right:1px solid #986b39;border-bottom:1px solid #986b39;cursor:pointer;padding:0}.cell:nth-child(10n){border-right:0}.cell:nth-last-child(-n+10){border-bottom:0}.cell:hover{background:#edc27e}.stone{width:76%;height:76%;border-radius:50%;box-shadow:inset -3px -4px 6px #0003,0 2px 4px #0003}.black{background:radial-gradient(circle at 32% 26%,#777,#171717 65%)}.white{background:radial-gradient(circle at 32% 26%,#fff,#dedede 70%);border:1px solid #aaa}.win{outline:3px solid #e84231;outline-offset:-3px}.controls{margin-top:20px}button{border:0;border-radius:999px;padding:11px 24px;background:#67452c;color:white;font-size:16px;font-weight:700;cursor:pointer}button:hover{background:#4b311f}.note{font-size:13px;color:#887c70;margin:14px 0 0}
+</style></head>
+<body><main class="game"><h1>오목</h1><p class="hint">10×10 바둑판 · 흑돌부터 시작</p><div id="status" class="status">흑돌 차례</div><div id="board" class="board" role="grid" aria-label="10 곱하기 10 오목판"></div><div class="controls"><button id="reset">다시 시작</button></div><p class="note">가로·세로·대각선으로 먼저 5개를 이으면 승리합니다.</p></main>
+<script>
+const N=10, boardEl=document.querySelector('#board'), statusEl=document.querySelector('#status');
+let board,turn,done,winning=[];
+function start(){board=Array.from({length:N},()=>Array(N).fill(null));turn='black';done=false;winning=[];render()}
+function render(){boardEl.replaceChildren();for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cell=document.createElement('button');cell.className='cell';cell.setAttribute('role','gridcell');cell.setAttribute('aria-label',`${r+1}행 ${c+1}열${board[r][c]?' '+(board[r][c]==='black'?'흑돌':'백돌'):''}`);if(winning.some(([y,x])=>y===r&&x===c))cell.classList.add('win');if(board[r][c]){const stone=document.createElement('span');stone.className='stone '+board[r][c];cell.append(stone)}cell.addEventListener('click',()=>play(r,c));boardEl.append(cell)}statusEl.textContent=done?`${turn==='black'?'흑돌':'백돌'} 승리!`:turn==='black'?'흑돌 차례':'백돌 차례'}
+function play(r,c){if(done||board[r][c])return;board[r][c]=turn;const dirs=[[0,1],[1,0],[1,1],[1,-1]];for(const [dy,dx] of dirs){const line=[[r,c]];for(const sign of [-1,1]){let y=r+dy*sign,x=c+dx*sign;while(y>=0&&y<N&&x>=0&&x<N&&board[y][x]===turn){line.push([y,x]);y+=dy*sign;x+=dx*sign}}if(line.length>=5){done=true;winning=line;render();return}}turn=turn==='black'?'white':'black';render()}
+document.querySelector('#reset').addEventListener('click',start);start();
+</script></body></html>
